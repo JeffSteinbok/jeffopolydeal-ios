@@ -199,6 +199,60 @@ final class GameWebViewTests: XCTestCase, WKNavigationDelegate {
         XCTAssertTrue(failures.isEmpty)
     }
 
+    func testCommittedCancellationCannotRestoreBridgeEvenAfterAnotherCancellation() async throws {
+        let webView = makeWebView()
+        let replacement = try await replaceFinishedPage(in: webView)
+
+        // didFail itself establishes that the replacement passed the provisional stage.
+        revealed = expectation(description: "Stopped loading the cancelled replacement")
+        coordinator.webView(webView, didFail: replacement, withError: URLError(.cancelled))
+        await fulfillment(of: [revealed], timeout: 3)
+        try await assertNoBridgeDelivery(in: webView)
+
+        try await cancelNextProvisionalNavigation(in: webView)
+        XCTAssertEqual(loadingChanges, [true, false, true, false, true, false])
+    }
+
+    func testProvisionalCancellationAfterCommitCannotRestorePreviousBridge() async throws {
+        let webView = makeWebView()
+        let replacement = try await replaceFinishedPage(in: webView)
+        let delegate: WKNavigationDelegate = coordinator
+        delegate.webView?(webView, didCommit: replacement)
+
+        // Another navigation interrupts the replacement before it finishes.
+        try await cancelNextProvisionalNavigation(in: webView)
+        XCTAssertEqual(loadingChanges, [true, false, true, true, false])
+    }
+
+    private func replaceFinishedPage(in webView: WKWebView) async throws -> WKNavigation {
+        let first = try await load("<div class=startPage><div></div></div>", in: webView)
+        coordinator.webView(webView, didFinish: first)
+        await fulfillment(of: [revealed], timeout: 3)
+
+        // Leave a callable bridge in the replacement without forwarding didFinish.
+        let replacement = try await load("", in: webView)
+        coordinator.parent = host { XCTFail("Consumed an invite using the previous page's identity") }
+        return replacement
+    }
+
+    private func cancelNextProvisionalNavigation(in webView: WKWebView) async throws {
+        revealed = expectation(description: "Stopped loading the provisional navigation")
+        coordinator.webView(webView, didStartProvisionalNavigation: nil)
+        coordinator.webView(webView, didFailProvisionalNavigation: nil, withError: URLError(.cancelled))
+        await fulfillment(of: [revealed], timeout: 3)
+        try await assertNoBridgeDelivery(in: webView)
+        XCTAssertTrue(failures.isEmpty)
+    }
+
+    private func assertNoBridgeDelivery(in webView: WKWebView) async throws {
+        coordinator.pushInboundState(in: webView)
+        // Allow a queued readiness probe to complete before checking for its openGame call.
+        let available = try await webView.evaluateJavaScript("typeof window.jeffopolyNative.openGame === 'function'")
+        XCTAssertEqual(available as? Bool, true)
+        let delivered = try await webView.evaluateJavaScript("!!window.opened")
+        XCTAssertEqual(delivered as? Bool, false)
+    }
+
     func testMissingNavigationObjectStillAllowsBridgeDelivery() async throws {
         let opened = expectation(description: "Delivered without a navigation object")
         let webView = makeWebView { opened.fulfill() }

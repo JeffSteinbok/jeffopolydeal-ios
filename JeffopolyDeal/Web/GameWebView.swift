@@ -362,6 +362,12 @@ struct GameWebView: UIViewRepresentable {
             parent.onLoadingChanged(true)
         }
 
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            guard let page = currentLoad, navigation === page.navigation else { return }
+            // The previous document is gone, even if this load never finishes.
+            finishedLoad = nil
+        }
+
         /// Safe-area insets are not final at didFinish, so push again once the
         /// layout settles. Goes through pushInboundState, not straight to
         /// delivery: the client may still not exist, and bypassing that check
@@ -433,6 +439,8 @@ struct GameWebView: UIViewRepresentable {
 
         private func report(_ error: Error, for navigation: WKNavigation?, restoringIn webView: WKWebView? = nil) {
             guard let page = currentLoad, navigation === page.navigation else { return }
+            // didFail also establishes a commit if we missed didCommit.
+            if webView == nil { finishedLoad = nil }
             let failure = GameWebLoadFailure(error)
             if failure == nil, let webView, let restored = finishedLoad {
                 // A cancelled provisional navigation leaves the previous document
