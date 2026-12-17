@@ -13,6 +13,16 @@ final class GameWebURLTests: XCTestCase {
 
     // MARK: - Building
 
+    #if targetEnvironment(macCatalyst)
+    @MainActor
+    func testMacEntryOmitsTheComputerName() {
+        XCTAssertTrue(AppConfiguration.isUnitTestHost)
+        XCTAssertEqual(DeviceName.peerName, "Jeffopoly Mac")
+        let url = GameWebURL.start(baseURL: base, playerNameHint: DeviceName.guessMyName())
+        XCTAssertNil(query(url)["name"])
+    }
+    #endif
+
     func testStartURLCarriesOnlyTheHostAndNameHint() {
         let url = GameWebURL.start(baseURL: base, playerNameHint: "  Jeff's iPhone  ")
         XCTAssertEqual(query(url), [

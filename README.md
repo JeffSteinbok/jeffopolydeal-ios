@@ -36,10 +36,14 @@ In a lobby, use **Game → Copy Invite Link** (⇧⌘L) or **Copy Game Code** (�
 On a load error, press ⌘R to try again. The Mac supplies no player name hint
 and uses a generic peer label for nearby discovery.
 
+CI also runs `xcodebuild test` on Mac Catalyst with an ad hoc signature.
+The test host skips the live client, nearby discovery and notification prompts.
+Check the window, menus and keyboard shortcuts manually.
+
 The Mac sandbox allows outgoing traffic for WebKit and SignalR and incoming
 connections for nearby advertising. The Mac uses its own entitlements file,
-including the Mac APNs key. Before distribution, verify push and associated
-domains with a Mac provisioning profile and complete the
+including the Mac APNs key. Verify turn notification delivery, notification
+clicks and universal links on a development-signed Mac build using the
 [Mac checks](docs/regression-matrix.md#mac-catalyst). The TestFlight workflow
 still publishes iOS only.
 

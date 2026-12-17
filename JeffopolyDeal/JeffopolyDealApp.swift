@@ -6,10 +6,12 @@ struct JeffopolyDealApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppRootView()
-                #if targetEnvironment(macCatalyst)
-                .frame(minWidth: 960, minHeight: 640)
-                #endif
+            if !AppConfiguration.isUnitTestHost {
+                AppRootView()
+                    #if targetEnvironment(macCatalyst)
+                    .frame(minWidth: 960, minHeight: 640)
+                    #endif
+            }
         }
         #if targetEnvironment(macCatalyst)
         .defaultSize(width: 1280, height: 800)

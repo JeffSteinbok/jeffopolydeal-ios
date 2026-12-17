@@ -100,21 +100,30 @@ These cannot be simulated meaningfully and need two or more people:
 - A full game to completion with at least one other human player.
 - One player backgrounding the app mid-game while others continue.
 - One player losing network entirely and rejoining.
-- Nearby discovery between two physical devices on the same Wi-Fi, and over
-  Bluetooth with Wi-Fi disabled.
+- Nearby discovery between two physical devices on the same Wi-Fi. Also
+  check Bluetooth with Wi-Fi disabled between two iOS devices.
 - Turn notifications arriving on a locked device.
 
 ## Mac Catalyst
 
-Use a development build pointed at a test server with disposable players.
-Run the gameplay rows above on Mac, then check the following.
+Use a development-signed Mac build with disposable players on a test server.
+For universal links, the test host must match the app's associated domain and
+serve an Apple App Site Association file for the app. Use the APNs sandbox for
+turn notifications. Run the gameplay rows above on Mac, then check the following.
 
 - [ ] Launch with a clean session. The name field starts empty. Tab between
   inputs and paste a game code using the standard Edit menu.
-- [ ] Allow local network access. Host on Mac and find the lobby on iPhone,
-  then reverse the roles. Starting the game ends advertising.
+- [ ] Allow local network access when prompted. Connect the Mac over Wi-Fi
+  or Ethernet to the same network as the iPhone. Host on Mac and find the
+  lobby on iPhone, then reverse the roles. Starting the game ends advertising.
 - [ ] In the lobby, copy the code (⇧⌘C) and invite link (⇧⌘L). Join from a
   second device using each. The Game commands are disabled during play.
+- [ ] Quit the Mac app. Click an HTTPS invite with `?join=ABCD` (use a real
+  test lobby code) in Notes. The app launches and opens that lobby without
+  sending the player to the browser. Repeat with the app already running.
+- [ ] Allow notifications and join a game. Put the Mac app in the background
+  and end the other player's turn. Check that a turn notification arrives
+  and clicking it brings the correct game to the foreground.
 - [ ] Resize from 960 × 640 to full screen with an action sheet open. Check
   card visibility, hover, drag and drop, scrolling and clicks with both
   mouse and trackpad. Resizing must preserve the game.

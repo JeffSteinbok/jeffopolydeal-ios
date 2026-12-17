@@ -86,6 +86,8 @@ schemes:
       targets:
         JeffopolyDeal: all
     test:
+      environmentVariables:
+        JEFFOPOLYDEAL_UNIT_TEST_HOST: "1"
       targets:
         - JeffopolyDealTests
     run:
