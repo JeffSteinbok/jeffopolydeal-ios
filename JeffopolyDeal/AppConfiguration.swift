@@ -1,6 +1,9 @@
 import Foundation
 
 enum AppConfiguration {
+    // XCTest launches the real app. Keep the host offline and skip permission prompts.
+    static let isUnitTestHost = ProcessInfo.processInfo.environment["JEFFOPOLYDEAL_UNIT_TEST_HOST"] == "1"
+
     static let baseURL: URL = {
         guard
             let value = Bundle.main.object(forInfoDictionaryKey: "JEFFOPOLYDEAL_BASE_URL") as? String,

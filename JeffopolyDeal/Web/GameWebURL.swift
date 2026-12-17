@@ -78,6 +78,19 @@ enum GameWebURL {
         return host == baseHost && ["http", "https"].contains(scheme)
     }
 
+    /// Share only a join code, never the web view URL with the player's identity.
+    static func invite(baseURL: URL = AppConfiguration.baseURL, gameCode: String?) -> URL? {
+        guard let gameCode, var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
+        else { return nil }
+        components.user = nil
+        components.password = nil
+        components.path = "/"
+        components.queryItems = [URLQueryItem(name: "join", value: gameCode)]
+        components.fragment = nil
+        guard let url = components.url, sharedGameCode(in: url, baseURL: baseURL) != nil else { return nil }
+        return url
+    }
+
     /// The game code in a shared invite link, e.g. https://host/?join=ABCD.
     /// Returns nil for a link to somewhere else, or to another site entirely.
     static func sharedGameCode(in url: URL, baseURL: URL = AppConfiguration.baseURL) -> String? {

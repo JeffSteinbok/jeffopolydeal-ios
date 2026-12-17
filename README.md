@@ -1,14 +1,14 @@
-# Jeffopoly Deal for iOS
+# Jeffopoly Deal for iOS and Mac
 
-A native SwiftUI client for [Jeffopoly Deal](https://github.com/JeffSteinbok/jeffopolydeal).
-
-The app connects directly to the Jeffopoly Deal SignalR game hub and supports the complete player experience: creating and joining games, nearby-game discovery, managing a hand and property board, playing cards, responding to actions, paying opponents, and viewing game results.
+One SwiftUI app hosts the shared [Jeffopoly Deal](https://github.com/JeffSteinbok/jeffopolydeal)
+client on iPhone, iPad and Mac Catalyst. The client connects to the SignalR game
+hub and renders the lobby, board, cards and action sheets in WebKit.
 
 ## Requirements
 
 - Xcode 16 or later
 - XcodeGen
-- iOS 17 or later
+- iOS 17 or later, or macOS 14 or later
 
 ## Getting started
 
@@ -19,6 +19,33 @@ open JeffopolyDeal.xcodeproj
 ```
 
 The project is configured for automatic signing with the app's Apple development team. Select another team in Xcode if needed before running on a physical device.
+
+## Mac Catalyst
+
+Select **My Mac (Mac Catalyst)** in the **JeffopolyDeal** scheme. To run the
+same unsigned Release build as CI, use a full Xcode installation and run
+
+```bash
+xcodebuild build -project JeffopolyDeal.xcodeproj -scheme JeffopolyDeal \
+  -configuration Release -destination "platform=macOS,variant=Mac Catalyst" \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+The Mac window starts at 1280 × 800 points and resizes down to 960 × 640.
+In a lobby, use **Game → Copy Invite Link** (⇧⌘L) or **Copy Game Code** (⇧⌘C).
+On a load error, press ⌘R to try again. The Mac supplies no player name hint
+and uses a generic peer label for nearby discovery.
+
+CI also runs `xcodebuild test` on Mac Catalyst with an ad hoc signature.
+The test host skips the live client, nearby discovery and notification prompts.
+Check the window, menus and keyboard shortcuts manually.
+
+The Mac sandbox allows outgoing traffic for WebKit and SignalR and incoming
+connections for nearby advertising. The Mac uses its own entitlements file,
+including the Mac APNs key. Verify turn notification delivery, notification
+clicks and universal links on a development-signed Mac build using the
+[Mac checks](docs/regression-matrix.md#mac-catalyst). The TestFlight workflow
+still publishes iOS only.
 
 ## Turn notifications
 

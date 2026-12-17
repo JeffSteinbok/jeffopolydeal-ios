@@ -1,6 +1,10 @@
 import UIKit
 import WebKit
 
+#if targetEnvironment(macCatalyst)
+// Leave WebKit's native desktop keyboard and pointer handling intact.
+typealias KeyboardAccessoryFreeWebView = WKWebView
+#else
 /// A `WKWebView` with no keyboard accessory bar.
 ///
 /// iOS puts a previous/next/Done bar above the keyboard for any focused text
@@ -60,3 +64,4 @@ final class KeyboardAccessoryFreeWebView: WKWebView {
         object_setClass(contentView, patched)
     }
 }
+#endif

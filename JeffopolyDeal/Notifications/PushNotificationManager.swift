@@ -8,7 +8,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        PushNotificationManager.shared.configure()
+        if !AppConfiguration.isUnitTestHost {
+            PushNotificationManager.shared.configure()
+        }
         return true
     }
 

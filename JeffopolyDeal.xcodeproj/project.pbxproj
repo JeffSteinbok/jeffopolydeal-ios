@@ -39,6 +39,7 @@
 /* Begin PBXFileReference section */
 		001B346A829E78D3E09B23EF /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
 		1CACD58815BEB8C201841D60 /* GameWebURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebURL.swift; sourceTree = "<group>"; };
+		1EFE762F6363D2258F5A9C7C /* JeffopolyDeal-Mac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "JeffopolyDeal-Mac.entitlements"; sourceTree = "<group>"; };
 		263A6DF1E63D1567AD8C8E3C /* GameWebViewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebViewContainer.swift; sourceTree = "<group>"; };
 		26D2CF3DAA2D1364BE0DBDB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		329167334E9ECB42B328CC76 /* NearbyGamesService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyGamesService.swift; sourceTree = "<group>"; };
@@ -126,6 +127,7 @@
 				5C2D85050D7E5B540ED916C8 /* Assets.xcassets */,
 				5E30811A7F4B7A3B9B4979EA /* DeviceName.swift */,
 				26D2CF3DAA2D1364BE0DBDB3 /* Info.plist */,
+				1EFE762F6363D2258F5A9C7C /* JeffopolyDeal-Mac.entitlements */,
 				C4ACB345BA81D272D742FF23 /* JeffopolyDeal.entitlements */,
 				BA4684735EFC1B6BD1745648 /* JeffopolyDealApp.swift */,
 				329167334E9ECB42B328CC76 /* NearbyGamesService.swift */,
@@ -182,7 +184,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					411B44EF219E4BAD0899FED4 = {
 						DevelopmentTeam = Y7KVX7666P;
@@ -279,9 +281,12 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = net.steinbok.jeffopolydeal.tests;
 				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = 6;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JeffopolyDeal.app/JeffopolyDeal";
+				"TEST_HOST[sdk=macosx*]" = "$(BUILT_PRODUCTS_DIR)/JeffopolyDeal.app/Contents/MacOS/JeffopolyDeal";
 			};
 			name = Debug;
 		};
@@ -337,6 +342,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -354,12 +360,14 @@
 				APS_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = JeffopolyDeal/JeffopolyDeal.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "JeffopolyDeal/JeffopolyDeal-Mac.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Y7KVX7666P;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = JeffopolyDeal/Info.plist;
+				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.card-games";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -367,8 +375,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.steinbok.jeffopolydeal;
 				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = 6;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
@@ -386,9 +396,12 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = net.steinbok.jeffopolydeal.tests;
 				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = 6;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JeffopolyDeal.app/JeffopolyDeal";
+				"TEST_HOST[sdk=macosx*]" = "$(BUILT_PRODUCTS_DIR)/JeffopolyDeal.app/Contents/MacOS/JeffopolyDeal";
 			};
 			name = Release;
 		};
@@ -398,12 +411,14 @@
 				APS_ENVIRONMENT = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = JeffopolyDeal/JeffopolyDeal.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "JeffopolyDeal/JeffopolyDeal-Mac.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Y7KVX7666P;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = JeffopolyDeal/Info.plist;
+				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.card-games";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -411,8 +426,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.steinbok.jeffopolydeal;
 				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = 6;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
@@ -463,6 +480,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
