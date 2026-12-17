@@ -132,6 +132,8 @@ struct GameWebView: UIViewRepresentable {
         /// its asynchronous callbacks cannot affect the next page.
         private final class PageLoad {
             let navigation: WKNavigation?
+            var canReveal = false
+
             init(_ navigation: WKNavigation?) { self.navigation = navigation }
         }
 
@@ -360,6 +362,12 @@ struct GameWebView: UIViewRepresentable {
             parent.onLoadingChanged(true)
         }
 
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            guard let page = currentLoad, navigation === page.navigation else { return }
+            // The previous document is gone, even if this load never finishes.
+            finishedLoad = nil
+        }
+
         /// Safe-area insets are not final at didFinish, so push again once the
         /// layout settles. Goes through pushInboundState, not straight to
         /// delivery: the client may still not exist, and bypassing that check
@@ -382,6 +390,9 @@ struct GameWebView: UIViewRepresentable {
                 arguments: ["timeoutMilliseconds": firstRenderTimeoutMilliseconds],
                 in: nil, in: .defaultClient
             ) { [weak self] _ in
+                // This page may finish rendering during a provisional navigation
+                // and become current again if that navigation is cancelled.
+                page.canReveal = true
                 guard let self, self.currentLoad === page else { return }
                 self.parent.onLoadingChanged(false)
             }
@@ -416,7 +427,7 @@ struct GameWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            report(error, for: navigation)
+            report(error, for: navigation, restoringIn: webView)
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -426,11 +437,20 @@ struct GameWebView: UIViewRepresentable {
             startLoad(loaded.url, token: loaded.token, in: webView)
         }
 
-        private func report(_ error: Error, for navigation: WKNavigation?) {
+        private func report(_ error: Error, for navigation: WKNavigation?, restoringIn webView: WKWebView? = nil) {
             guard let page = currentLoad, navigation === page.navigation else { return }
-            // A cancelled provisional navigation can leave the prior page running.
+            // didFail also establishes a commit if we missed didCommit.
+            if webView == nil { finishedLoad = nil }
             let failure = GameWebLoadFailure(error)
-            currentLoad = failure == nil ? finishedLoad : nil
+            if failure == nil, let webView, let restored = finishedLoad {
+                // A cancelled provisional navigation leaves the previous document
+                // running. Resume its bridge even if its first render is pending.
+                currentLoad = restored
+                pushInboundState(in: webView)
+                guard restored.canReveal else { return }
+            } else {
+                currentLoad = nil
+            }
             parent.onLoadingChanged(false)
             if let failure { parent.onFailure(failure) }
         }
