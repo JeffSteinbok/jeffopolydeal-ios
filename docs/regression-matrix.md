@@ -104,6 +104,24 @@ These cannot be simulated meaningfully and need two or more people:
   Bluetooth with Wi-Fi disabled.
 - Turn notifications arriving on a locked device.
 
+## Mac Catalyst
+
+Use a development build pointed at a test server with disposable players.
+Run the gameplay rows above on Mac, then check the following.
+
+- [ ] Launch with a clean session. The name field starts empty. Tab between
+  inputs and paste a game code using the standard Edit menu.
+- [ ] Allow local network access. Host on Mac and find the lobby on iPhone,
+  then reverse the roles. Starting the game ends advertising.
+- [ ] In the lobby, copy the code (⇧⌘C) and invite link (⇧⌘L). Join from a
+  second device using each. The Game commands are disabled during play.
+- [ ] Resize from 960 × 640 to full screen with an action sheet open. Check
+  card visibility, hover, drag and drop, scrolling and clicks with both
+  mouse and trackpad. Resizing must preserve the game.
+- [ ] Make a move from a second device and verify the board updates. Quit,
+  reopen and confirm the same player rejoins. Repeat after Mac sleep/wake.
+- [ ] Launch offline, reconnect, and use ⌘R on the failure screen.
+
 ## Before removing anything else
 
 The duplicate SwiftUI gameplay implementation was removed in

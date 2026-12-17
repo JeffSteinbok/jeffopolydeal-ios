@@ -34,13 +34,22 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build app
+      - name: Build iOS app
         run: |
           xcodebuild build \
             -project JeffopolyDeal.xcodeproj \
             -scheme JeffopolyDeal \
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Mac Catalyst app
+        run: |
+          xcodebuild build \
+            -project JeffopolyDeal.xcodeproj \
+            -scheme JeffopolyDeal \
+            -configuration Release \
+            -destination "platform=macOS,variant=Mac Catalyst" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Run tests

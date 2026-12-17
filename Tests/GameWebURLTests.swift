@@ -102,6 +102,19 @@ final class GameWebURLTests: XCTestCase {
 
     // MARK: - Shared invite links
 
+    func testInviteContainsOnlyTheOriginAndJoinCode() throws {
+        let configured = URL(string: "https://jeffopolydeal.example.com:8443/play?pid=PID&name=Test#private")!
+        let invite = try XCTUnwrap(GameWebURL.invite(baseURL: configured, gameCode: "AB12"))
+        XCTAssertEqual(invite.absoluteString, "https://jeffopolydeal.example.com:8443/?join=AB12")
+        XCTAssertEqual(GameWebURL.sharedGameCode(in: invite, baseURL: configured), "AB12")
+    }
+
+    func testInviteRequiresAValidCode() {
+        for code in [nil, "", "ABC", "ABCD&pid=PID", "AB!D"] {
+            XCTAssertNil(GameWebURL.invite(baseURL: base, gameCode: code))
+        }
+    }
+
     func testReadsTheCodeFromASharedInvite() {
         let url = URL(string: "https://jeffopolydeal.example.com/?join=abcd")!
         XCTAssertEqual(GameWebURL.sharedGameCode(in: url, baseURL: base), "ABCD")
