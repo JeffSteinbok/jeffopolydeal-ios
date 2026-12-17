@@ -97,6 +97,23 @@ the two must stay in sync.
 | `new` | `1` to ask the server for a new game instead of supplying `game`. |
 | `rejoin` | `1` to attempt `RejoinGame` rather than `JoinGame`. |
 
+### First render
+
+WebKit can finish navigation before React mounts or rejoins a saved game.
+The shell starts delivering bridge inputs at that point and keeps the native
+loading screen up while it watches the new document. The shared client's
+`StartPage.tsx` and `GamePage.tsx` must keep these selectors in sync with
+`GameWebView.Coordinator.waitForFirstRender` and `GameWebViewTests`.
+
+- Under `#root`, the first `.startPage` or `.gamePage` needs at least one child element.
+- A direct `.loading` child means the client is still connecting or loading
+  the board. The lobby, board, results and connection error all remove it.
+
+The observer disconnects on the first usable render or after ten seconds.
+That timeout reveals the web content even if the markup changes. A document
+without `#root` is shown immediately. Later gameplay updates and warm returns
+to the same page leave the loading screen alone.
+
 ### Bridge
 
 Everything else crosses a small semantic bridge, documented in

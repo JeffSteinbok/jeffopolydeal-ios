@@ -43,6 +43,8 @@ struct GameWebHostView: View {
             )
             .ignoresSafeArea()
             .opacity(failure == nil ? 1 : 0)
+            .allowsHitTesting(!isLoading && failure == nil)
+            .accessibilityHidden(isLoading || failure != nil)
 
             if let failure {
                 failureView(failure)
