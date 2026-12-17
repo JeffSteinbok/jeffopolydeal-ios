@@ -139,6 +139,46 @@ final class GameWebViewTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(failures, [.offline])
     }
 
+    func testCancelledNavigationKeepsRejoinCoveredUntilRender() async throws {
+        try await checkCancelledNavigation(renderBeforeCancellation: false)
+    }
+
+    func testCancelledNavigationRevealsRejoinThatRenderedWhileProvisional() async throws {
+        try await checkCancelledNavigation(renderBeforeCancellation: true)
+    }
+
+    private func checkCancelledNavigation(renderBeforeCancellation: Bool) async throws {
+        let webView = makeWebView()
+        let first = try await load("<div class=gamePage><div class=loading></div></div>", in: webView)
+        coordinator.webView(webView, didFinish: first)
+        coordinator.webView(webView, didStartProvisionalNavigation: nil)
+
+        // An invite arrives while the original document is still connecting.
+        let opened = expectation(description: "Delivered to the covered page")
+        coordinator.parent = host { opened.fulfill() }
+        coordinator.pushInboundState(in: webView)
+        let showLobby = "document.querySelector('.loading').className = 'lobby'"
+        if renderBeforeCancellation {
+            _ = try await webView.evaluateJavaScript(showLobby)
+        }
+        let openedEarly = try await webView.evaluateJavaScript("!!window.opened")
+        XCTAssertEqual(openedEarly as? Bool, false)
+        XCTAssertEqual(loadingChanges, [true, true])
+
+        coordinator.webView(webView, didFailProvisionalNavigation: nil, withError: URLError(.cancelled))
+        await fulfillment(of: [opened], timeout: 3)
+        let delivered = try await webView.evaluateJavaScript("window.opened")
+        XCTAssertEqual(delivered as? Bool, true)
+
+        if !renderBeforeCancellation {
+            XCTAssertEqual(loadingChanges, [true, true])
+            _ = try await webView.evaluateJavaScript(showLobby)
+        }
+        await fulfillment(of: [revealed], timeout: 3)
+        XCTAssertEqual(loadingChanges, [true, true, false])
+        XCTAssertTrue(failures.isEmpty)
+    }
+
     func testCancelledClientNavigationRestoresFinishedPageAndBridge() async throws {
         let webView = makeWebView()
         let first = try await load("<div class=startPage><div></div></div>", in: webView)
