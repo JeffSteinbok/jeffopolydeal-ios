@@ -10,7 +10,7 @@ bridge, or the entry contract. The automated column runs in CI on every push.
 ## How to run it
 
 ```bash
-# Swift: bridge decoding, routing, deduplication, URL building and classification
+# Swift: bridge, URL handling and loading with synthetic WebKit documents
 xcodebuild test -project JeffopolyDeal.xcodeproj -scheme JeffopolyDeal \
   -destination "platform=iOS Simulator,name=iPhone 17 Pro"
 
@@ -25,13 +25,13 @@ Against a local backend, point `JEFFOPOLYDEAL_BASE_URL` at the Vite dev server
 
 | # | Scenario | Expected | Automated | On device |
 | --- | --- | --- | --- | --- |
-| 1 | Cold launch, no saved session | Web start page, device name prefilled | — | ☐ |
+| 1 | Cold launch, no saved session | Web start page appears without waiting for a game, device name prefilled | `GameWebViewTests` (loading only) | ☐ |
 | 2 | Create game | Lobby with a game code, no code re-entry | — | ☐ |
 | 3 | Join by code | Joins the named game | — | ☐ |
 | 4 | Nearby discovery | Host's lobby appears under Nearby Games on another device | — | ☐ |
 | 5 | Tap a nearby game | Code fills in, join succeeds | — | ☐ |
 | 6 | Share invite link | Link opens the app, not Safari, and enters the game | — | ☐ |
-| 7 | Cold launch with saved session | Rejoins the game in progress | — | ☐ |
+| 7 | Cold launch with saved session | Native loading screen stays up through rejoin, then reveals the lobby or board without a connecting screen | `GameWebViewTests` (loading only) | ☐ |
 
 ## Gameplay
 
@@ -67,9 +67,29 @@ repository's tests. What matters here is that it behaves identically *embedded*.
 | --- | --- | --- | --- | --- |
 | 23 | Background and return | Gameplay resumes; connection recovered if it died | `NativeInbound.test.ts` | ☐ |
 | 24 | Airplane mode on, then off | Reconnects and resyncs without a restart | — | ☐ |
-| 25 | Server unreachable at launch | Native error screen with a working Try Again | — | ☐ |
-| 26 | Expired or invalid game code | Clear recovery back to the start page | — | ☐ |
-| 27 | Renderer terminated under memory pressure | Reloads rather than showing a blank game | — | ☐ |
+| 25 | Server unreachable at launch | Native error screen with a working Try Again | `GameWebViewTests` (failure callback only) | ☐ |
+| 26 | Expired or invalid game code | A rejected rejoin returns to the start page. A connection error shows a Back button that returns there. | `GameWebViewTests` (loading only) | ☐ |
+| 27 | Renderer terminated under memory pressure | Reloads the entry page and waits for the new client to render | `GameWebViewTests` (simulated termination) | ☐ |
+
+Row 26 distinguishes two outcomes in the shared client's `GamePage.tsx`.
+When `RejoinGame` returns false, the client leaves the game. If connecting or
+rejoining throws, the client keeps its error view visible until the player
+chooses Back. The shell must uncover both paths. The synthetic tests check
+visibility only. Verify the actual return to the start page on device.
+
+### Relaunch checks still requiring a device
+
+Use synthetic sessions against the local backend.
+
+- Force quit and reopen with no session, a lobby, a game in progress and a
+  finished game. Delay a rejoin and check the first visible screen, touch
+  targets and VoiceOver focus while the cover is up.
+- Try an expired game, an interrupted rejoin and an offline launch. Exercise
+  Back and Try Again, then confirm that the correct session opens.
+- Open an invite and a turn notification, cancel a navigation and return
+  from Safari. Check that the current game still receives bridge inputs.
+- Return from the background while another player has advanced the game,
+  then check recovery after real WebKit process termination.
 
 ## Layout
 

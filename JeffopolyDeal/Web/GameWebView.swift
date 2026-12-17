@@ -127,8 +127,18 @@ struct GameWebView: UIViewRepresentable {
         let bridge: GameBridge
         private let haptics = HapticEngine()
 
+        /// Give each load its own identity even when WebKit passes nil for
+        /// WKNavigation. A finished page can still receive bridge inputs, and
+        /// its asynchronous callbacks cannot affect the next page.
+        private final class PageLoad {
+            let navigation: WKNavigation?
+            init(_ navigation: WKNavigation?) { self.navigation = navigation }
+        }
+
+        private let firstRenderTimeoutMilliseconds: Int
         private var loaded: (url: URL, token: Int)?
-        private var isPageLoaded = false
+        private var currentLoad: PageLoad?
+        private var finishedLoad: PageLoad?
         private var pushedNearbyGames: String?
         private var pushedPushToken: String?
         private var pushedDiagnostics: String?
@@ -138,8 +148,9 @@ struct GameWebView: UIViewRepresentable {
         private var inboundRetries = 0
         private var reportedInboundGiveUp = false
 
-        init(_ parent: GameWebView) {
+        init(_ parent: GameWebView, firstRenderTimeoutMilliseconds: Int = 10_000) {
             self.parent = parent
+            self.firstRenderTimeoutMilliseconds = firstRenderTimeoutMilliseconds
             self.bridge = GameBridge(haptics: haptics)
             super.init()
             haptics.prepare()
@@ -166,12 +177,12 @@ struct GameWebView: UIViewRepresentable {
         private static let log = Logger(subsystem: "net.steinbok.jeffopolydeal", category: "webview")
 
         private func startLoad(_ url: URL, token: Int, in webView: WKWebView) {
-            Self.log.debug("loading \(url.absoluteString, privacy: .public)")
+            Self.log.debug("loading game client")
             loaded = (url, token)
-            isPageLoaded = false
+            finishedLoad = nil
             resetPushedState()
             parent.onLoadingChanged(true)
-            webView.load(URLRequest(url: url))
+            currentLoad = PageLoad(webView.load(URLRequest(url: url)))
         }
 
         /// A fresh page knows none of what we told the last one.
@@ -192,7 +203,7 @@ struct GameWebView: UIViewRepresentable {
         /// sent once per change, so a re-render never replays a notification tap
         /// or re-registers a token that has not moved.
         func pushInboundState(in webView: WKWebView) {
-            guard isPageLoaded else { return }
+            guard let page = finishedLoad, page === currentLoad else { return }
 
             // The client installs window.jeffopolyNative from a module script,
             // which is deferred and so has usually not run when didFinish fires.
@@ -200,7 +211,7 @@ struct GameWebView: UIViewRepresentable {
             // silent no-op and the value was marked delivered regardless. Wait
             // for the client to exist, then send, and only record what landed.
             webView.evaluateJavaScript("typeof window.jeffopolyNative === 'object'") { [weak self] ready, _ in
-                guard let self else { return }
+                guard let self, self.currentLoad === page else { return }
                 guard (ready as? Bool) == true else {
                     self.scheduleInboundRetry(in: webView)
                     return
@@ -345,6 +356,7 @@ struct GameWebView: UIViewRepresentable {
         // MARK: - Load lifecycle
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            currentLoad = PageLoad(navigation)
             parent.onLoadingChanged(true)
         }
 
@@ -357,33 +369,70 @@ struct GameWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            isPageLoaded = true
-            parent.onLoadingChanged(false)
+            guard let page = currentLoad, navigation === page.navigation else { return }
+            finishedLoad = page
             resetPushedState()
             pushInboundState(in: webView)
+
+            // Navigation can finish before React mounts or RejoinGame returns.
+            // Keep delivering bridge inputs (including openGame) under the cover.
+            // A retry or renderer restart supersedes the old document's result.
+            webView.callAsyncJavaScript(
+                Self.waitForFirstRender,
+                arguments: ["timeoutMilliseconds": firstRenderTimeoutMilliseconds],
+                in: nil, in: .defaultClient
+            ) { [weak self] _ in
+                guard let self, self.currentLoad === page else { return }
+                self.parent.onLoadingChanged(false)
+            }
         }
 
+        /// GamePage renders a direct .loading child until the player and board
+        /// are ready. StartPage (including an expired session) and connection
+        /// errors are usable immediately. Observe just this document's first
+        /// render, with a fallback if the independently deployed markup changes.
+        private static let waitForFirstRender = """
+            const root = document.getElementById("root");
+            if (!root) return;
+            await new Promise(resolve => {
+                const observer = new MutationObserver(check);
+                const timeout = setTimeout(finish, timeoutMilliseconds);
+                function finish() {
+                    observer.disconnect();
+                    clearTimeout(timeout);
+                    resolve();
+                }
+                function check() {
+                    const page = root.querySelector(".startPage, .gamePage");
+                    if (page?.firstElementChild && !page.querySelector(":scope > .loading")) finish();
+                }
+                observer.observe(root, { subtree: true, childList: true, attributeFilter: ["class"] });
+                check();
+            });
+            """
+
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            report(error)
+            report(error, for: navigation)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            report(error)
+            report(error, for: navigation)
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
             // The renderer was jettisoned, usually under memory pressure. Reload
             // rather than leaving the player staring at a blank game.
-            guard let url = loaded?.url else { return }
-            isPageLoaded = false
-            parent.onLoadingChanged(true)
-            webView.load(URLRequest(url: url))
+            guard let loaded else { return }
+            startLoad(loaded.url, token: loaded.token, in: webView)
         }
 
-        private func report(_ error: Error) {
+        private func report(_ error: Error, for navigation: WKNavigation?) {
+            guard let page = currentLoad, navigation === page.navigation else { return }
+            // A cancelled provisional navigation can leave the prior page running.
+            let failure = GameWebLoadFailure(error)
+            currentLoad = failure == nil ? finishedLoad : nil
             parent.onLoadingChanged(false)
-            guard let failure = GameWebLoadFailure(error) else { return }
-            parent.onFailure(failure)
+            if let failure { parent.onFailure(failure) }
         }
     }
 }

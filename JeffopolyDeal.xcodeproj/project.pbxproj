@@ -11,6 +11,7 @@
 		08110CBA53ADB0AE00C81B30 /* GameBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0602A8E6FA635670AFD89A3 /* GameBridgeTests.swift */; };
 		0D016A40428BB052F5FFC36F /* GameWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F200CE35EFE0F6AB5E406256 /* GameWebView.swift */; };
 		145E0DCE7189A0679351EAB3 /* HapticEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1F4251040BC05A555C018F /* HapticEngine.swift */; };
+		1FD6FEBC9F134B77A817C210 /* GameWebViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439A76948FA44E10AB15241A /* GameWebViewTests.swift */; };
 		271519AC6F95C5A7481151E0 /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1810C42C284626B2850FF7F /* PushNotificationManager.swift */; };
 		33904979A5E3EFFFAFCC4AF2 /* NearbyGamesService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329167334E9ECB42B328CC76 /* NearbyGamesService.swift */; };
 		756FB736CAF2D3E2FC8B5258 /* GameWebViewContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263A6DF1E63D1567AD8C8E3C /* GameWebViewContainer.swift */; };
@@ -44,6 +45,7 @@
 		26D2CF3DAA2D1364BE0DBDB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		329167334E9ECB42B328CC76 /* NearbyGamesService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyGamesService.swift; sourceTree = "<group>"; };
 		3AF222ACC7086F6DC8D69A88 /* GameWebHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebHostView.swift; sourceTree = "<group>"; };
+		439A76948FA44E10AB15241A /* GameWebViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebViewTests.swift; sourceTree = "<group>"; };
 		5C2D85050D7E5B540ED916C8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5E30811A7F4B7A3B9B4979EA /* DeviceName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceName.swift; sourceTree = "<group>"; };
 		A055F2A2DE8181C26D32201B /* JeffopolyDeal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JeffopolyDeal.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -75,6 +77,7 @@
 			children = (
 				B0602A8E6FA635670AFD89A3 /* GameBridgeTests.swift */,
 				B139B07E007F28C1F20743F0 /* GameWebURLTests.swift */,
+				439A76948FA44E10AB15241A /* GameWebViewTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -254,6 +257,7 @@
 			files = (
 				08110CBA53ADB0AE00C81B30 /* GameBridgeTests.swift in Sources */,
 				A3BFE07C0CB1A8F4A139AC33 /* GameWebURLTests.swift in Sources */,
+				1FD6FEBC9F134B77A817C210 /* GameWebViewTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
