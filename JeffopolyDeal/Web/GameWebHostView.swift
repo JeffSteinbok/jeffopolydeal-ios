@@ -52,6 +52,10 @@ struct GameWebHostView: View {
                 loadingView
             }
         }
+        #if targetEnvironment(macCatalyst)
+        .focusedSceneValue(\.lobbyInvite, failure == nil && !isLoading && context?.isLobby == true
+            ? GameWebURL.invite(gameCode: context?.gameCode) : nil)
+        #endif
         .animation(.easeInOut(duration: 0.2), value: isLoading)
         .animation(.easeInOut(duration: 0.2), value: failure)
         .onChange(of: scenePhase) { _, phase in
@@ -132,6 +136,9 @@ struct GameWebHostView: View {
             }
 
             Button("Try Again", action: retry)
+                #if targetEnvironment(macCatalyst)
+                .keyboardShortcut("r")
+                #endif
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
         }

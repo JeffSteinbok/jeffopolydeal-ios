@@ -20,7 +20,7 @@ final class NearbyGamesService: NSObject, ObservableObject {
     /// 1-15 chars, lowercase letters/numbers/hyphens only (MCNearbyServiceAdvertiser requirement).
     private static let serviceType = "jeffopolydl"
 
-    private let peerID = MCPeerID(displayName: UIDevice.current.name)
+    private let peerID = MCPeerID(displayName: DeviceName.peerName)
     private var advertiser: MCNearbyServiceAdvertiser?
     private var browser: MCNearbyServiceBrowser?
     private var gamesByPeer: [MCPeerID: NearbyGame] = [:]

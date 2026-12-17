@@ -1,15 +1,19 @@
 import UIKit
 
-/// Best-effort "what does this phone think your name is". There's no public
-/// iOS API to read the Contacts "Me" card — unifiedMeContactWithKeys(toFetch:)
-/// is macOS-only and throws "unavailable in iOS" at compile time. Instead,
-/// this derives a name from UIDevice.current.name, which iOS sets from the
-/// owner's name during setup (e.g. "Jeff's iPhone") — no permission prompt
-/// needed. Silently returns nil if the device name doesn't follow that
-/// possessive pattern (e.g. it was renamed to something generic).
+@MainActor
 enum DeviceName {
+    static var peerName: String {
+        #if targetEnvironment(macCatalyst)
+        // Nearby discovery needs a label, not the Mac's host or account name.
+        return "Jeffopoly Mac"
+        #else
+        return UIDevice.current.name
+        #endif
+    }
+
+    /// Only suggest a name for a possessive label such as "Jeff's iPhone".
     static func guessMyName() -> String? {
-        let deviceName = UIDevice.current.name
+        let deviceName = peerName
         guard let range = deviceName.range(of: "’s ") ?? deviceName.range(of: "'s ") else {
             return nil
         }
