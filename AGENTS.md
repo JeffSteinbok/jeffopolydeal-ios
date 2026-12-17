@@ -7,5 +7,5 @@
   before merging.
 - For a new release version, bump `MARKETING_VERSION` in [project.yml](project.yml),
   run `xcodegen generate`, and include the generated project changes in the
-  version-bump PR. Merge that PR before releasing. TestFlight assigns each
-  build number automatically.
+  version-bump PR. Merge that PR before releasing. The Publish TestFlight
+  workflow uses `agvtool` to set the build number to a UTC timestamp.
